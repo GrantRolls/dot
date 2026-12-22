@@ -81,5 +81,35 @@ function dotsInstallPackages() {
 	}
 	install_uv
 
+	function install_cursor_cli() {
+		# https://cursor.com/docs/cli/installation
+		mkdir -p "$HOME/.config/cursor-secrets"
+		chmod 700 "$HOME/.config/cursor-secrets"
+
+		if command -v agent &>/dev/null || command -v cursor-agent &>/dev/null; then
+			echo "Cursor CLI is already installed"
+			return
+		fi
+
+		echo "⌨️ Installing Cursor CLI"
+		curl https://cursor.com/install -fsS | bash
+	}
+	install_cursor_cli
+
+	function install_claude_cli() {
+		# https://code.claude.com/docs/en/setup
+		if command -v claude &>/dev/null; then
+			echo "Claude CLI is already installed"
+			return
+		fi
+
+		echo "⌨️ Installing Claude CLI"
+		curl -fsSL https://claude.ai/install.sh | bash
+	}
+	# Set by bootstrap.sh --claude
+	if [ "${claude:-false}" = true ]; then
+		install_claude_cli
+	fi
+
 	echo "✅ Packages have been installed!"
 }

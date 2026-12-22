@@ -5,6 +5,7 @@ USER_GROUP=$(id -gn)
 
 pull=false
 branch="main"
+claude=false
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -16,6 +17,11 @@ while [[ $# -gt 0 ]]; do
 	--branch | -b)
 		branch=$2
 		shift 2
+		;;
+
+	--claude | -c)
+		claude=true
+		shift
 		;;
 	esac
 done
@@ -55,9 +61,27 @@ function syncDotfiles() {
 		--exclude "dotsInstallPackages" \
 		--exclude "dotsUpdate" \
 		--exclude "README.md" \
+		--exclude "/claude/" \
+		--exclude "/docs/" \
 		--exclude "LICENSE-MIT.txt" \
 		-avh --no-perms . $HOME
 	echo "dotfiles have been synced!"
+}
+
+# Link each skill on its own, so skills from other sources in ~/.claude/skills are left alone.
+function linkClaudeSkills() {
+	local skill target
+	mkdir -p "$HOME/.claude/skills"
+	for skill in "$PWD"/claude/skills/*/; do
+		skill="${skill%/}"
+		target="$HOME/.claude/skills/$(basename "$skill")"
+		if [ -e "$target" ] && [ ! -L "$target" ]; then
+			echo "⚠️ Skipped $target: a real directory is already there"
+			continue
+		fi
+		ln -sfn "$skill" "$target"
+		echo "Linked $target"
+	done
 }
 
 function updateGitconfig() {
@@ -84,13 +108,16 @@ INCLUDE_LINE="[include]\n\tpath = ~/${PERSONAL_GITCONFIG}"
 
 function cleanup {
 	sudo apt-get clean && sudo rm -rf /var/lib/apt/lists/*
-	unset installDependencies dotsUpdate syncDotfiles
+	unset installDependencies dotsUpdate syncDotfiles linkClaudeSkills
 }
 
 installDependencies
 dotsUpdate
 
 syncDotfiles
+if [ "$claude" = true ]; then
+	linkClaudeSkills
+fi
 updateGitconfig
 source $HOME/.bash_profile
 

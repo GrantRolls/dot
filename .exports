@@ -22,3 +22,22 @@ export LESS_TERMCAP_md="${yellow}"
 
 # Don’t clear the screen after quitting a manual page.
 export MANPAGER='less -X'
+
+# Cursor CLI auth: prefer an already-injected env var; otherwise load from a
+# host-mounted secret file. Never commit the key — see docs/cursor-cli.md.
+if [[ -z "${CURSOR_API_KEY:-}" ]]; then
+	for _cursor_api_key_file in \
+		"${CURSOR_API_KEY_FILE:-}" \
+		"$HOME/.config/cursor-secrets/api_key" \
+		"/run/cursor-secrets/api_key"; do
+		if [[ -n "$_cursor_api_key_file" && -r "$_cursor_api_key_file" ]]; then
+			CURSOR_API_KEY="$(tr -d '\n\r' < "$_cursor_api_key_file")"
+			if [[ -n "$CURSOR_API_KEY" ]]; then
+				export CURSOR_API_KEY
+				break
+			fi
+			unset CURSOR_API_KEY
+		fi
+	done
+	unset _cursor_api_key_file
+fi

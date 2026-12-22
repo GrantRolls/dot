@@ -1,70 +1,47 @@
-# Syncronised dotfiles
+# Dotfiles
+
+Default packages and settings for Debian and Ubuntu machines, including dev containers.
+Bootstrap copies them to your home directory and installs packages.
 
 [A guide on dotfiles](https://dotfiles.github.io/)
 
 [Inspired-by and built-upon](https://github.com/mathiasbynens/dotfiles)
 
-## Overview
-
-```plantuml
-@startuml
-[*] --> CheckArguments : Start
-CheckArguments --> InstallDependencies
-
-InstallDependencies --> CheckoutBranch : if `--branch` flag provided, checkout branch\n else checkout `main`
-CheckoutBranch --> PullLatest : --pull flag provided\n(use for updates)
-CheckoutBranch --> SyncDotfiles : No pull flag
-PullLatest --> SyncDotfiles
-SyncDotfiles --> InstallPackages : Source .bash_profile
-InstallPackages --> Cleanup : Source .bash_profile
-Cleanup --> [*] : Finish 
-@enduml
-```
+You need `git`, `bash` and `sudo` access.
+Bootstrap overwrites files of the same name in your home directory.
 
 ## Installation
 
 **Warning:** If you want to give these dotfiles a try, you should first fork this repository, review the code, and remove things you don’t want or need.
 
-### Pre-requisites
-
-* curl
-* git
-* rsync
-* bash
-
-### Using Git and the bootstrap script
-
-You can clone the repository wherever you want. (I like to keep it in `~/dot`) The bootstrapper script will pull in the latest version and copy the files to your home folder.
-
 ```bash
-git clone <this/repo-url> ~/dot && cd ~/dot && source bootstrap.sh
+git clone git@github.com:.../dot.git ~/dot
+cd ~/dot && source bootstrap.sh                # add --claude for the Claude CLI and skills
 ```
 
-### Add custom commands without creating a new fork
-
-If `~/.extra` exists, it will be sourced along with the other files. You can use this to add a few custom commands without the need to fork this entire repository, or to add commands you don’t want to commit to a public repository.
-
-eg.
+To update, pull and run it again:
 
 ```bash
-# Git credentials
-GIT_AUTHOR_NAME="Grant Rolls"
-GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME"
-GIT_AUTHOR_EMAIL="my-email@email.com"
-GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
-
-git config --global user.name "$GIT_AUTHOR_NAME"
-git config --global user.email "$GIT_AUTHOR_EMAIL"
+cd ~/dot && git pull && source bootstrap.sh
 ```
 
-## Syncronising/Updating
+| Folder or file                                  | Holds                                                      |
+| ----------------------------------------------- | ---------------------------------------------------------- |
+| `bootstrap.sh`                                  | The copy to your home directory, and its flags             |
+| `dotsInstallPackages`                           | The tools to install                                       |
+| `.bash_profile`                                 | Shell start-up, which loads the files below                |
+| `.path`, `.bash_prompt`, `.exports`, `.aliases` | Shell settings                                             |
+| `.config/starship.toml`                         | The prompt                                                 |
+| `.my-gitconfig`                                 | Git settings. Copied, but not included from `~/.gitconfig` |
+| `claude/skills/`                                | Claude Code skills                                         |
+
+## Settings to keep out of this repo
+
+Put them in `~/.extra`. The shell loads it last, so it overrides the settings here:
 
 ```bash
-cd ~/dot && source bootstrap.sh --pull
+git config --global user.name "<NAME>"
+git config --global user.email "<EMAIL>"
 ```
 
-### To specify a branch (for scripted/devcontainer setups)
-
-```bash
-cd ~/dot && source bootstrap.sh --pull --branch <branch>
-```
+Based on [Mathias Bynens' dotfiles](https://github.com/mathiasbynens/dotfiles).
