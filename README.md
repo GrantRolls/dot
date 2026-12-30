@@ -35,6 +35,7 @@ cd ~/dot && git pull && source bootstrap.sh
 | `.my-gitconfig`                                 | Git settings. Copied, but not included from `~/.gitconfig` |
 | `claude/skills/`                                | Claude Code skills                                         |
 | `claude/AGENTS.md`                              | Agent instructions for every repo                          |
+| `claude/settings.json`                          | Claude Code global rules            |
 
 ## Settings to keep out of this repo
 

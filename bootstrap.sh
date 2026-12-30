@@ -31,7 +31,7 @@ cd "$(dirname "${BASH_SOURCE}")"
 function installDependencies() {
 	echo "Installing Dependencies"
 	sudo apt-get update
-	if ! sudo apt-get install -y git rsync curl; then
+	if ! sudo apt-get install -y git rsync curl jq; then
 		echo "Failed to install dependencies"
 		exit 1
 	fi
@@ -96,6 +96,24 @@ function linkClaudeInstructions() {
 	echo "Linked $target"
 }
 
+# Add the deny rules from claude/settings.json to the user settings, keeping everything already there.
+function mergeClaudeSettings() {
+	local rules="$PWD/claude/settings.json"
+	local target="$HOME/.claude/settings.json"
+	local current='{}' merged
+	mkdir -p "$HOME/.claude"
+	if [ -s "$target" ]; then
+		current=$(cat "$target")
+	fi
+	if ! merged=$(jq --slurpfile new "$rules" \
+		'(.permissions.deny // []) as $old | .permissions.deny = $old + ($new[0].permissions.deny - $old)' <<<"$current"); then
+		echo "⚠️ Skipped $target: could not merge the deny rules"
+		return
+	fi
+	printf '%s\n' "$merged" >"$target"
+	echo "Merged deny rules into $target"
+}
+
 function updateGitconfig() {
 	
 PERSONAL_GITCONFIG=".my-gitconfig"
@@ -120,7 +138,7 @@ INCLUDE_LINE="[include]\n\tpath = ~/${PERSONAL_GITCONFIG}"
 
 function cleanup {
 	sudo apt-get clean && sudo rm -rf /var/lib/apt/lists/*
-	unset installDependencies dotsUpdate syncDotfiles linkClaudeSkills linkClaudeInstructions
+	unset installDependencies dotsUpdate syncDotfiles linkClaudeSkills linkClaudeInstructions mergeClaudeSettings
 }
 
 installDependencies
@@ -130,6 +148,7 @@ syncDotfiles
 if [ "$claude" = true ]; then
 	linkClaudeSkills
 	linkClaudeInstructions
+	mergeClaudeSettings
 fi
 updateGitconfig
 source $HOME/.bash_profile

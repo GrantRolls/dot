@@ -16,7 +16,14 @@ This links each folder in `claude/skills/` into `~/.claude/skills/`, and links `
 Keep the clone in place, because the links point to it.
 An edit made through either path shows up in `git status`.
 
+It also adds the deny rules in `claude/settings.json` to `~/.claude/settings.json` and keeps your other settings.
+
 Run `claude` and sign in the first time.
+
+## Change the deny rules
+
+To add a rule, edit `claude/settings.json` and run the command above again.
+To remove a rule, delete it from both `claude/settings.json` and `~/.claude/settings.json`.
 
 ## Add a skill
 
