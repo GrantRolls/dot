@@ -11,7 +11,8 @@ Bootstrap leaves both out unless you pass `--claude`:
 cd ~/dot && source bootstrap.sh --claude
 ```
 
-This links each folder in `claude/skills/` into `~/.claude/skills/`.
+This links each folder in `claude/skills/` into `~/.claude/skills/`, and links `claude/AGENTS.md` to
+`~/.claude/CLAUDE.md`, which Claude Code loads in every session.
 Keep the clone in place, because the links point to it.
 An edit made through either path shows up in `git status`.
 
@@ -24,7 +25,8 @@ Run `claude` and sign in the first time.
 
 Do not add skills that another tool installs, such as `twg`.
 
-## If a skill is skipped
+## If a link is skipped
 
 Bootstrap does not replace a real folder in `~/.claude/skills/`.
 Move that folder out of `~/.claude/skills/`, then run bootstrap again.
+The same applies to a real file at `~/.claude/CLAUDE.md`.

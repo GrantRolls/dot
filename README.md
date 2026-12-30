@@ -34,6 +34,7 @@ cd ~/dot && git pull && source bootstrap.sh
 | `.config/starship.toml`                         | The prompt                                                 |
 | `.my-gitconfig`                                 | Git settings. Copied, but not included from `~/.gitconfig` |
 | `claude/skills/`                                | Claude Code skills                                         |
+| `claude/AGENTS.md`                              | Agent instructions for every repo                          |
 
 ## Settings to keep out of this repo
 

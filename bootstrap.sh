@@ -84,6 +84,18 @@ function linkClaudeSkills() {
 	done
 }
 
+# Link the global agent instructions to the path Claude Code loads in every session.
+function linkClaudeInstructions() {
+	local target="$HOME/.claude/CLAUDE.md"
+	mkdir -p "$HOME/.claude"
+	if [ -e "$target" ] && [ ! -L "$target" ]; then
+		echo "⚠️ Skipped $target: a real file is already there"
+		return
+	fi
+	ln -sfn "$PWD/claude/AGENTS.md" "$target"
+	echo "Linked $target"
+}
+
 function updateGitconfig() {
 	
 PERSONAL_GITCONFIG=".my-gitconfig"
@@ -108,7 +120,7 @@ INCLUDE_LINE="[include]\n\tpath = ~/${PERSONAL_GITCONFIG}"
 
 function cleanup {
 	sudo apt-get clean && sudo rm -rf /var/lib/apt/lists/*
-	unset installDependencies dotsUpdate syncDotfiles linkClaudeSkills
+	unset installDependencies dotsUpdate syncDotfiles linkClaudeSkills linkClaudeInstructions
 }
 
 installDependencies
@@ -117,6 +129,7 @@ dotsUpdate
 syncDotfiles
 if [ "$claude" = true ]; then
 	linkClaudeSkills
+	linkClaudeInstructions
 fi
 updateGitconfig
 source $HOME/.bash_profile
